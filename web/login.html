@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EA">
+<title>登录 · 精通</title>
+<link rel="icon" href="/hub/static/mark.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #F4F1EA; --card: #FFFFFF; --ink: #1B1A17; --muted: #6F6A60;
+    --muted-2: #9A9386; --line: #E4DFD3; --red: #C8102E; --green: #244A3D;
+    --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --sans: "PingFang SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 14px; line-height: 1.6;
+    display: grid; place-items: center; padding: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { width: 100%; max-width: 380px; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+  .mark {
+    width: 34px; height: 34px; border-radius: 9px; background: #244A3D; flex: 0 0 auto;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cg stroke='%23F4F1EA' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M9 11h6'/%3E%3Cpath d='M19 11h6'/%3E%3Cpath d='M9 17h16'/%3E%3Cpath d='M9 23h6'/%3E%3Cpath d='M19 23h6'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: contain; background-repeat: no-repeat; background-position: center;
+  }
+  .brand-name { margin: 0; font-family: var(--serif); font-size: 15px; letter-spacing: .18em; font-weight: 600; }
+  .brand-sub { margin: 0; font-family: var(--mono); font-size: 10.5px; color: var(--muted-2); }
+  h1 { margin: 0 0 8px; font-family: var(--serif); font-size: 27px; letter-spacing: .06em; font-weight: 600; }
+  .lede { margin: 0 0 22px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  form { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  label { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; color: var(--muted-2); margin-bottom: 8px; }
+  label + label, .field + .field { margin-top: 14px; }
+  .field-hint { margin: 6px 0 0; font-size: 11px; color: var(--muted-2); }
+  input {
+    width: 100%; height: 46px; padding: 0 14px;
+    border: 1px solid #E4DCCB; border-radius: 10px; background: #FBF7EF;
+    font: inherit; font-size: 15px; letter-spacing: .06em; outline: none;
+  }
+  input:focus { border-color: var(--ink); background: #fff; box-shadow: 0 0 0 3px rgba(27,26,23,.05); }
+  button {
+    width: 100%; height: 46px; margin-top: 14px;
+    border: 0; border-radius: 10px; background: var(--red); color: #fff;
+    font: inherit; font-size: 14px; font-weight: 600; letter-spacing: .2em; cursor: pointer;
+  }
+  button:hover { background: #A50D26; }
+  button:disabled { background: #D9CDBB; cursor: not-allowed; }
+  .err { min-height: 20px; margin: 10px 0 0; font-size: 12.5px; color: var(--red); }
+  .note { margin: 18px 0 0; font-size: 11.5px; color: var(--muted-2); line-height: 1.7; }
+  .back { display: inline-block; margin-top: 18px; font-size: 12.5px; color: var(--muted-2); text-decoration: none; }
+  .back:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div>
+      <p class="brand-name">精通</p>
+    </div>
+  </div>
+
+  <h1>登录</h1>
+  <form id="form" novalidate>
+    <input id="next" type="hidden" value="<!--NEXT-->">
+    <div class="field">
+      <label for="name">用户名</label>
+      <input id="name" type="text" autocomplete="username" placeholder="留空即以主人身份登录">
+    </div>
+    <div class="field">
+      <label for="pwd">密码</label>
+      <input id="pwd" type="password" autocomplete="current-password" placeholder="••••••" required>
+    </div>
+    <button id="submit" type="submit">登 录</button>
+    <p class="err" id="err" role="status" aria-live="polite"></p>
+  </form>
+
+</main>
+
+<script>
+  (function () {
+    'use strict';
+    var target = document.getElementById('next').value;
+    var form = document.getElementById('form');
+    var nameInput = document.getElementById('name');
+    var pwd = document.getElementById('pwd');
+    var btn = document.getElementById('submit');
+    var err = document.getElementById('err');
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (btn.disabled) return;
+      var value = pwd.value.trim();
+      if (!value) { err.textContent = '请输入密码'; pwd.focus(); return; }
+
+      btn.disabled = true;
+      btn.textContent = '核对中…';
+      err.textContent = '';
+      try {
+        var res = await fetch('/auth/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: nameInput.value.trim(),
+            password: value,
+            next: target,
+          }),
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok) {
+          err.textContent = res.status === 429 ? '尝试过于频繁，请稍后再试' : (data.detail || '密码不正确，请重试');
+          pwd.select();
+          return;
+        }
+        window.location.replace(data.next || '/');
+      } catch (e) {
+        err.textContent = '暂时无法连接，请稍后重试';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '登 录';
+      }
+    });
+  })();
+</script>
+</body>
+</html>

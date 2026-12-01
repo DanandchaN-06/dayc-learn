@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EA">
+<title>精通 · work.dayc.top</title>
+<link rel="icon" href="/hub/static/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/hub/static/ui.css">
+<link rel="stylesheet" href="/hub/static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="/hub/static/learn.css">
+<link rel="stylesheet" href="/hub/static/notes-module/assets/learn-blocks.css">
+</head>
+<body class="learn-body">
+
+<header class="bar learn-bar">
+  <div class="bar-left">
+    <a class="back" id="nav-external-back" href="/" hidden>← 返回原页面</a>
+    <a class="back" id="nav-home-back" href="/">← 工具集</a>
+    <button type="button" class="btn icon-btn mobile-only" id="btn-toggle-outline" hidden aria-label="展开目录">☰ 目录</button>
+  </div>
+  <div class="bar-center">
+    <span class="mode-pill" id="header-mode-pill" hidden>整章精通</span>
+    <span class="bar-title" id="header-title">精 通</span>
+  </div>
+  <div class="bar-right">
+    <button type="button" class="btn ghost-btn" id="btn-header-retypeset" title="纯前端一键修复公式与段落排版（不调用 AI、不耗额度）" hidden>✨ 重新排版</button>
+    <!-- 笔记入口常驻：学习途中想到什么随时记，不该先切页面。
+         主页（没有任务）时它直接进笔记库整页——抽屉长在工作区里，主页上工作区是隐藏的。 -->
+    <button type="button" class="btn ghost-btn" id="btn-open-notes" title="笔记：学习途中打开侧栏，主页在新标签页打开笔记库">
+      <span>📝 笔记</span>
+      <span class="mini-count" id="header-note-count" hidden>0</span>
+    </button>
+    <button type="button" class="btn ghost-btn" id="btn-open-doubts" hidden>
+      <span>我的疑问</span>
+      <span class="mini-count" id="header-doubt-count">0</span>
+    </button>
+    <button type="button" class="btn ghost-btn" id="btn-open-sources" hidden>
+      <span>原资料</span>
+      <span class="mini-count" id="header-source-count">0</span>
+    </button>
+    <button type="button" class="btn" id="btn-header-review" hidden>生成整章讲解</button>
+    <a class="btn" id="btn-learn-settings" href="/learn/settings">
+      <svg class="learn-settings-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-6 1v4" /></svg>
+      <span>设置</span>
+    </a>
+  </div>
+  <nav class="learn-mobile-tools" id="learn-mobile-tools" aria-label="学习工具" hidden>
+    <button type="button" class="btn" id="btn-mobile-sources" aria-controls="ws-right-drawer" aria-expanded="false">参考资料</button>
+    <button type="button" class="btn" id="btn-mobile-thread" aria-controls="ws-right-drawer" aria-expanded="false">就地追问</button>
+    <button type="button" class="btn" id="btn-mobile-doubts" aria-controls="ws-right-drawer" aria-expanded="false">我的疑问</button>
+    <details class="learn-mobile-more" id="learn-mobile-more">
+      <summary>更多</summary>
+      <div>
+        <button type="button" class="btn" data-mobile-action="btn-open-notes">笔记</button>
+        <button type="button" class="btn" data-mobile-action="btn-header-review">学习成果</button>
+        <button type="button" class="btn" data-mobile-action="btn-header-retypeset">重新排版</button>
+        <button type="button" class="btn" data-mobile-action="btn-learn-settings">设置</button>
+        <a class="btn" id="nav-mobile-external-back" hidden>返回原页面</a>
+      </div>
+    </details>
+  </nav>
+</header>
+
+<!-- ==================== 视图一：学习首页（显式双入口 + 断点续学 + 暂存疑问） ==================== -->
+<main id="view-dashboard" class="dashboard-wrap">
+  <section class="hero-intro">
+    <h1>开始学习</h1>
+  </section>
+
+  <section class="dual-entry-grid" aria-label="选择学习方式">
+    <article class="entry-card entry-chapter" id="card-pick-chapter" tabindex="0" role="button" aria-expanded="false" aria-controls="panel-create-chapter">
+      <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h7a2 2 0 0 1 2 2v12a3 3 0 0 0-2-1H4zM13 7a2 2 0 0 1 2-2h5v13h-5a3 3 0 0 0-2 1M7 9h3m-3 4h3m6-4h2m-2 4h2"/></svg></span>
+      <h2>攻克一整章</h2>
+      <p>上传课件，沿着主线问题逐步学。</p>
+      <span class="entry-cta">开始整章学习 <span aria-hidden="true">→</span></span>
+    </article>
+
+    <article class="entry-card entry-point" id="card-pick-point" tabindex="0" role="button" aria-expanded="false" aria-controls="panel-create-point">
+      <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-8 8H5l1.5-3a8 8 0 1 1 13.5-5Z"/><path d="M10 9a2 2 0 1 1 3.3 1.5c-.8.6-1.3.9-1.3 1.8m0 2.7h.01"/></svg></span>
+      <h2>弄懂一个小点</h2>
+      <p>贴上题目或提个问题，从卡住的地方讲起。</p>
+      <span class="entry-cta">开始单点学习 <span aria-hidden="true">→</span></span>
+    </article>
+  </section>
+
+  <!-- 建单面板 A：攻克一整章 -->
+  <section id="panel-create-chapter" class="block create-panel" aria-labelledby="create-chapter-title" hidden>
+    <div class="panel-head">
+      <h2 id="create-chapter-title">新建章节学习</h2>
+      <button type="button" class="btn" data-close-create>收起</button>
+    </div>
+    <form id="form-create-chapter" class="create-form">
+      <label class="field">
+        <span>想学哪一章？ <span class="create-required">必填</span></span>
+        <input type="text" id="ch-title" maxlength="160" placeholder="例如：戴维南定理，能独立完成课后题" required>
+      </label>
+
+      <div class="field create-tags" role="group" aria-labelledby="ch-tags-label">
+        <span id="ch-tags-label">放到哪个分类 <span class="create-optional">可选</span></span>
+        <div class="create-tag-box" id="ch-tags" data-create-tags="chapter"></div>
+        <div class="create-tag-new">
+          <input type="text" id="ch-newtag" maxlength="24" placeholder="新建分类，如 概率统计">
+          <button type="button" class="btn" data-create-tag-add="chapter">新建并选中</button>
+        </div>
+        <p class="field-hint">学习总结按这些分类分开整理。不选就先归到「未分类」，之后在记录上也能补。</p>
+      </div>
+
+      <div class="create-materials" role="group" aria-labelledby="ch-materials-title">
+        <div class="create-materials-head">
+          <h3 id="ch-materials-title">学习资料 <span>可选</span></h3>
+          <p>支持 PDF、Markdown、文本或图片，也可直接粘贴截图。生成导读前，PDF（每份最多 150 页）和图片默认逐页使用视觉模型。</p>
+        </div>
+        <div class="mat-add-btns">
+          <label class="btn file-btn">
+            上传文件或图片
+            <input type="file" id="ch-file-input" multiple accept=".pdf,.md,.txt,image/*" class="create-file-input">
+          </label>
+          <button type="button" class="btn" id="btn-ch-add-text">粘贴文字资料</button>
+        </div>
+        <details class="optional-fold create-reference">
+          <summary>文件较多？先整理为参考资料</summary>
+          <div class="optional-body">
+            <p>复制提示词，去你选用的免费模型网站整理文件，再把结果导入。上传前请去除敏感信息；精通不会替你把文件发给第三方。</p>
+            <div class="mat-add-btns">
+              <button type="button" class="btn" data-reference-copy>复制整理提示词</button>
+              <button type="button" class="btn" data-reference-paste="chapter">粘贴整理结果</button>
+              <label class="btn file-btn">上传整理结果<input type="file" accept=".md,.txt,.pdf" multiple class="create-file-input" data-reference-file="chapter"></label>
+            </div>
+          </div>
+        </details>
+        <div id="ch-materials-list" class="staged-materials" aria-live="polite"></div>
+        <button type="button" class="btn" id="btn-create-learning-records">引用学习记录</button>
+        <div id="ch-learning-scope" class="learning-scope-fields" hidden>
+          <label class="field"><span>资料的用途</span><select id="ch-material-role">
+            <option value="unconfirmed">范围还没确认</option><option value="boundary">划定本次学习范围</option>
+            <option value="reference">作为参考资料</option>
+          </select></label>
+          <label class="field"><span>允许补充到哪里</span><select id="ch-learning-policy">
+            <option value="material">只学材料</option><option value="prerequisite">允许必要的前置补充</option>
+            <option value="extend">允许选学拓展</option>
+          </select></label>
+        </div>
+      </div>
+
+      <details class="optional-fold" id="fold-ch-goal">
+        <summary>补充学习情况与要求（可选）</summary>
+        <div class="optional-body">
+          <textarea id="ch-goal" rows="3" maxlength="4000" aria-label="补充学习情况与要求" placeholder="例如：我会节点电压法；请以课件为准，重点讲公式推导。"></textarea>
+          <div class="quick-chips" data-fill-target="ch-goal">
+            <button type="button" class="chip-mini" data-snippet="想知道核心公式和定理是怎么一步步推出来的；">想知道公式怎么来的</button>
+            <button type="button" class="chip-mini" data-snippet="例题等我主动点了再给，先帮我把概念关系讲透；">例题等我点了再给</button>
+            <button type="button" class="chip-mini" data-snippet="严格以我上传的课件范围和符号约定为准；">以老师课件为准</button>
+          </div>
+        </div>
+      </details>
+
+      <div class="form-foot">
+        <button type="submit" class="btn primary" id="btn-submit-chapter">进入章节导读</button>
+        <span class="status-msg" id="ch-create-msg" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+  </section>
+
+  <!-- 建单面板 B：弄懂一个小点（极简无导图） -->
+  <section id="panel-create-point" class="block create-panel point-panel" aria-labelledby="create-point-title" hidden>
+    <div class="panel-head">
+      <h2 id="create-point-title">新建单点学习</h2>
+      <button type="button" class="btn" data-close-create>收起</button>
+    </div>
+    <form id="form-create-point" class="create-form">
+      <label class="field">
+        <span>卡在哪里？ <span class="create-required">必填</span></span>
+        <textarea id="pt-title" rows="2" maxlength="160" placeholder="例如：求等效电阻时，为什么不能关掉受控源？" required></textarea>
+      </label>
+
+      <div class="field create-tags" role="group" aria-labelledby="pt-tags-label">
+        <span id="pt-tags-label">放到哪个分类 <span class="create-optional">可选</span></span>
+        <div class="create-tag-box" id="pt-tags" data-create-tags="point"></div>
+        <div class="create-tag-new">
+          <input type="text" id="pt-newtag" maxlength="24" placeholder="新建分类，如 概率统计">
+          <button type="button" class="btn" data-create-tag-add="point">新建并选中</button>
+        </div>
+        <p class="field-hint">学习总结按这些分类分开整理。不选就先归到「未分类」，之后在记录上也能补。</p>
+      </div>
+
+      <div class="create-materials" role="group" aria-labelledby="pt-materials-title">
+        <div class="create-materials-head">
+          <h3 id="pt-materials-title">题目或草稿 <span>可选</span></h3>
+          <p>可上传文件，也可直接粘贴截图。</p>
+        </div>
+        <div class="mat-add-btns">
+          <label class="btn file-btn">
+            添加附件
+            <input type="file" id="pt-img-input" accept="image/*,.pdf,.md,.txt" multiple class="create-file-input">
+          </label>
+          <button type="button" class="btn" id="btn-pt-add-text">粘贴文字资料</button>
+        </div>
+        <details class="optional-fold create-reference">
+          <summary>文件较多？先整理为参考资料</summary>
+          <div class="optional-body">
+            <p>复制提示词，去你选用的免费模型网站整理文件，再把结果导入。上传前请去除敏感信息；精通不会替你把文件发给第三方。</p>
+            <div class="mat-add-btns">
+              <button type="button" class="btn" data-reference-copy>复制整理提示词</button>
+              <button type="button" class="btn" data-reference-paste="point">粘贴整理结果</button>
+              <label class="btn file-btn">上传整理结果<input type="file" accept=".md,.txt,.pdf" multiple class="create-file-input" data-reference-file="point"></label>
+            </div>
+          </div>
+        </details>
+        <div id="pt-materials-list" class="staged-materials" aria-live="polite"></div>
+        <div id="pt-learning-scope" class="learning-scope-fields" hidden>
+          <label class="field"><span>资料的用途</span><select id="pt-material-role">
+            <option value="unconfirmed">范围还没确认</option><option value="boundary">划定本次学习范围</option>
+            <option value="reference">作为参考资料</option>
+          </select></label>
+          <label class="field"><span>允许补充到哪里</span><select id="pt-learning-policy">
+            <option value="material">只学材料</option><option value="prerequisite">允许必要的前置补充</option>
+            <option value="extend">允许选学拓展</option>
+          </select></label>
+        </div>
+      </div>
+
+      <details class="optional-fold" id="fold-pt-goal">
+        <summary>补充学习情况与要求（可选）</summary>
+        <div class="optional-body">
+          <textarea id="pt-goal" rows="3" maxlength="4000" aria-label="补充学习情况与要求" placeholder="例如：我已列出节点方程，但不懂下一步；请分步讲解。原题或整理结果请放在上方资料区。"></textarea>
+        </div>
+      </details>
+
+      <div class="form-foot">
+        <button type="submit" class="btn primary" id="btn-submit-point">直奔核心开讲</button>
+        <span class="status-msg" id="pt-create-msg"></span>
+      </div>
+    </form>
+  </section>
+
+  <!-- 主动留待解决的问题（跨任务聚合，点开直接回原发生处） -->
+  <section class="block" id="dash-parked-block" hidden>
+    <div class="block-head">
+      <h2>留待解决的疑问</h2>
+      <span class="count" id="dash-parked-count">0 条</span>
+    </div>
+    <p class="block-note">学习中途暂时搁置的追问，点开任意一条可直接回到当时那道题或那一段原文接着深挖。</p>
+    <div id="dash-parked-list" class="parked-grid"></div>
+  </section>
+
+  <!-- 学习总结、足迹、主动复习与独立保存的学习观察 -->
+  <section class="block learn-history-entry" aria-labelledby="learn-history-heading">
+    <div class="block-head"><h2 id="learn-history-heading">回看与复习</h2></div>
+    <div class="recap-grid">
+      <button type="button" class="recap-primary" id="btn-open-summary" aria-haspopup="dialog">
+        <span class="recap-primary-title">学习总结</span>
+        <span class="recap-primary-desc">这几天在推进什么、哪几块还没收口，按分类分开看</span>
+      </button>
+      <div class="recap-links">
+        <button type="button" class="recap-link" id="btn-open-footprint" aria-haspopup="dialog">学习足迹</button>
+        <button type="button" class="recap-link" id="btn-open-recall" aria-haspopup="dialog">开始复习</button>
+        <button type="button" class="recap-link" id="btn-open-observations" aria-haspopup="dialog">学习观察</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 正在学与已完成任务列表 -->
+  <section class="block dash-history">
+    <div class="block-head">
+      <h2>学习记录</h2>
+      <div class="dash-head-right">
+        <span class="count" id="dash-task-count">0 个</span>
+        <button type="button" class="chip-mini" id="btn-manage-tags" aria-haspopup="dialog">标签管理</button>
+      </div>
+    </div>
+    <div class="dash-toolbar">
+      <div class="dash-filter-pills" role="tablist" aria-label="筛选学习任务">
+        <button type="button" class="chip-mini is-on" data-dash-filter="">全部</button>
+        <button type="button" class="chip-mini" data-dash-filter="chapter">整章</button>
+        <button type="button" class="chip-mini" data-dash-filter="point">单点</button>
+        <button type="button" class="chip-mini" data-dash-filter="archived" id="tab-dash-archived" hidden>已归档 <span id="dash-archived-num">0</span></button>
+      </div>
+      <input type="search" id="dash-search-input" class="dash-search" placeholder="搜索任务或跨任务查「我问过」…" maxlength="100">
+    </div>
+    <div id="dash-tag-filter" class="dash-tag-filter" role="group" aria-label="按标签筛选" hidden></div>
+    <div id="dash-matched-threads" class="matched-threads-box" hidden></div>
+    <div id="dash-task-list" class="task-list"></div>
+    <p id="dash-task-empty" class="empty">还没有学习记录。从上方选择「攻克一整章」或「弄懂一个小点」开始吧。</p>
+  </section>
+</main>
+
+<!-- ==================== 视图二：学习工作台（章节三栏 / 单点聚焦双栏） ==================== -->
+<div id="view-workspace" class="workspace-shell" hidden>
+  <!-- 左侧栏：仅章节模式展示（单点模式彻底隐藏，拒绝多余导图！） -->
+  <aside id="ws-left-nav" class="ws-sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-sec">
+        <button type="button" class="nav-item" id="nav-go-guide">
+          <span class="nav-idx">导</span>
+          <span class="nav-label">章节导读与任务说明</span>
+        </button>
+      </div>
+
+      <div class="sidebar-sec">
+        <div class="sidebar-sec-head">
+          <span>本章主线问题</span>
+          <button type="button" class="link-btn" id="btn-add-node" title="手动追加一个你想弄懂的问题">+ 加一问</button>
+        </div>
+        <div id="ws-node-list" class="nav-node-list"></div>
+      </div>
+
+      <div class="sidebar-sec">
+        <div class="sidebar-sec-head">
+          <span>例题与收尾</span>
+        </div>
+        <div id="ws-example-nav" class="nav-sub-list"></div>
+        <button type="button" class="nav-item" id="nav-go-gaps">
+          <span class="nav-idx">补</span>
+          <span class="nav-label">章末查漏补充</span>
+        </button>
+        <button type="button" class="nav-item" id="nav-go-review">
+          <span class="nav-idx">总</span>
+          <span class="nav-label">章节回顾与完整讲解</span>
+        </button>
+        <button type="button" class="nav-item" id="nav-revert-point" title="若误触扩展为整章，可一键无损切回单点速懂">
+          <span class="nav-idx">↩</span>
+          <span class="nav-label">切回单点速懂</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 中央专注学习区 -->
+  <main id="ws-center" class="ws-main">
+    <!-- 单点模式的双视图切换：讲解与追问 / 明白卡。
+         为什么必须有它：生成明白卡后后端会把 cursor.view 置为 review，前端切到回顾舞台；
+         而单点模式按设计不显示左侧目录（拒绝多余导图），于是用户再也点不回原来那段
+         讲解与追问记录——数据还在库里，只是没有任何入口。这里用常驻分段控件补上回程票。 -->
+    <div id="point-view-switch" class="point-view-switch" hidden>
+      <button type="button" class="pvs-btn is-active" data-point-view="node">
+        <span class="pvs-idx">讲</span><span class="pvs-label">讲解与追问</span>
+        <span class="pvs-num" id="pvs-thread-num" hidden></span>
+      </button>
+      <button type="button" class="pvs-btn" data-point-view="review">
+        <span class="pvs-idx">卡</span><span class="pvs-label">明白卡</span>
+      </button>
+    </div>
+    <!-- 顶部可折叠任务状态条（补资料 / 改目标 / Bootstrap 重试） -->
+    <div id="ws-bootstrap-banner" class="notice-banner warn-banner" hidden>
+      <div class="banner-text" id="ws-bootstrap-msg">尚未生成初始讲解，请在设置中检查 AI 模型后点击启动。</div>
+      <div class="banner-actions">
+        <button type="button" class="btn" id="btn-banner-ai">配置 AI</button>
+        <button type="button" class="btn primary" id="btn-banner-retry">立即生成</button>
+      </div>
+    </div>
+
+    <!-- 子画布 1：章节导读（仅 chapter 模式） -->
+    <section id="stage-guide" class="stage-pane" hidden>
+      <div class="block brief-card">
+        <div class="brief-head">
+          <span class="entry-tag">AI 对本次任务的理解（随时可改）</span>
+          <div class="brief-actions">
+            <button type="button" class="link-btn" id="btn-revert-to-point" title="若误点扩展为整章，一键无损切回单点速懂">↩ 切回单点速懂</button>
+            <button type="button" class="link-btn" id="btn-edit-brief">修改目标 / 补资料</button>
+          </div>
+        </div>
+        <p id="guide-brief-text" class="brief-text"></p>
+        <p id="guide-learning-scope" class="muted"></p>
+        <div id="guide-brief-editor" class="brief-editor" hidden>
+          <div class="learning-scope-fields">
+            <label class="field"><span>资料的用途</span><select id="edit-material-role">
+              <option value="unconfirmed">范围还没确认</option><option value="boundary">划定本次学习范围</option>
+              <option value="reference">作为参考资料</option>
+            </select></label>
+            <label class="field"><span>允许补充到哪里</span><select id="edit-learning-policy">
+              <option value="material">只学材料</option><option value="prerequisite">允许必要的前置补充</option>
+              <option value="extend">允许选学拓展</option>
+            </select></label>
+          </div>
+          <label class="field">
+            <span>任务说明</span>
+            <textarea id="edit-brief-input" rows="2"></textarea>
+          </label>
+          <label class="field">
+            <span>补充学习要求 / 新考试范围</span>
+            <textarea id="edit-goal-input" rows="2" placeholder="例如：刚才发的是旧范围，这次还要考受控源"></textarea>
+          </label>
+          <div class="brief-edit-btns">
+            <label class="btn file-btn">
+              + 补充新资料
+              <input type="file" id="ws-add-file-input" multiple accept=".pdf,.md,.txt,image/*" hidden>
+            </label>
+            <button type="button" class="btn" id="btn-save-brief">仅保存说明</button>
+            <button type="button" class="btn primary" id="btn-regen-guide">按新范围重排导读</button>
+          </div>
+        </div>
+      </div>
+
+      <article class="block guide-article">
+        <p id="guide-material-vision" class="block-note" hidden></p>
+        <div class="hook-banner" id="guide-hook"></div>
+        <div class="guide-triad">
+          <div class="triad-item">
+            <h3>1. 这一章试图解决什么问题？</h3>
+            <p id="guide-problem"></p>
+          </div>
+          <div class="triad-item">
+            <h3>2. 核心知识之间有什么关系？</h3>
+            <p id="guide-relations"></p>
+          </div>
+          <div class="triad-item">
+            <h3>3. 学完能做什么？</h3>
+            <p id="guide-outcome"></p>
+          </div>
+        </div>
+
+        <div class="spine-table-wrap">
+          <div class="spine-head">
+            <h3>本章主线导航（可按顺序学，也可直接点你最关心的一问）</h3>
+          </div>
+          <table class="spine-table">
+            <thead>
+              <tr>
+                <th>主线问题</th>
+                <th>它为什么出现在这里</th>
+                <th class="col-act">开始</th>
+              </tr>
+            </thead>
+            <tbody id="guide-spine-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- 子画布 2：逐问学习 / 单点直讲 -->
+    <section id="stage-node" class="stage-pane" hidden>
+      <!-- 单点模式专属：极简两句话定位条 + 补资料轻按钮 -->
+      <div id="point-context-bar" class="point-context-card" hidden>
+        <div class="point-ctx-main">
+          <span class="entry-tag">问题定位</span>
+          <p id="point-context-line"></p>
+        </div>
+        <div class="point-ctx-tools">
+          <label class="link-btn file-label">
+            + 补资料/图
+            <input type="file" id="pt-ws-add-file" multiple accept=".pdf,.md,.txt,image/*" hidden>
+          </label>
+          <button type="button" class="link-btn" id="btn-point-card">整理成明白卡</button>
+        </div>
+      </div>
+
+      <div class="node-header" id="node-header-box">
+        <div class="node-meta-line">
+          <span class="tag" id="node-seq-tag">第 1 问</span>
+          <span class="muted" id="node-why-here"></span>
+        </div>
+        <h2 id="node-question-title"></h2>
+        <div id="node-prereq-bar" class="prereq-bar" hidden></div>
+      </div>
+
+      <div class="select-tip-bar" id="select-tip-bar">
+        <span>💡 选中讲解里的句子或公式，再点<strong>「追问选中内容」</strong>。手机上可长按文字来选取。</span>
+        <button type="button" class="tip-dismiss" id="btn-dismiss-tip" title="收起这条提示，之后不再出现">知道了</button>
+      </div>
+
+      <!-- 主线消息与段落块流 -->
+      <div id="node-dialogue-stream" class="dialogue-stream"></div>
+
+      <!-- 老例题无可用轮次时保留的归档区 -->
+      <div id="node-inline-examples" class="inline-examples" hidden></div>
+
+      <!-- 底部操作台：推荐追问 / 例题入口 / 自由输入收进同一张卡。
+           原来这三块各自带边框占三行，一屏里横条太多，视觉上"堆了一页"。 -->
+      <div class="node-dock">
+      <!-- 推荐参考问题 + 通过例题学习入口 + 继续主线 -->
+      <div id="node-next-panel" class="next-step-panel" hidden>
+        <div id="node-suggestions-wrap" class="suggestions-box">
+          <div class="sub-head suggestion-head">
+            <span>你可能正想问（点击直接追问）：</span>
+            <button type="button" id="btn-refresh-suggestions" class="link-btn">换一批 ↻</button>
+          </div>
+          <div id="node-suggestions-list" class="suggestion-list"></div>
+          <small id="node-suggestions-status" class="muted" role="status" hidden></small>
+        </div>
+
+        <details class="example-trigger-box" id="node-example-details">
+          <summary class="example-summary">
+            <span id="node-example-pitch">📐 想通过一道例题来辅助理解？（按需点开，一次只看一题）</span>
+            <span class="summary-caret">展开方式 ▾</span>
+          </summary>
+          <div class="example-trigger-body">
+            <div class="intent-buttons">
+              <button type="button" class="btn intent-btn" data-example-intent="demo">
+                <strong>举个例子讲给我看</strong>
+                <span>简单典型题，每步对应刚学的概念</span>
+              </button>
+              <button type="button" class="btn intent-btn" data-example-intent="guided">
+                <strong>带我一步一步做</strong>
+                <span>先给第一步引导，随时可让我讲</span>
+              </button>
+              <button type="button" class="btn intent-btn" data-example-intent="self">
+                <strong>给我一道题自己试</strong>
+                <span>先只看题干，提示与解答主动展开</span>
+              </button>
+            </div>
+            <div id="uploaded-prob-picker" class="uploaded-prob-row" hidden>
+              <label class="muted">或用已上传的资料/作业题讲：</label>
+              <select id="select-uploaded-chunk"></select>
+              <button type="button" class="btn" id="btn-example-from-chunk">用我这道题讲</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- 底部自由输入与状态表态条 -->
+      <form id="form-node-ask" class="composer-card">
+        <div class="state-quick-row">
+          <button type="button" class="chip-mini" data-quick-say="你刚才跳了一步，请把中间省略的推导写清楚。">你跳了一步</button>
+          <button type="button" class="chip-mini" data-quick-say="这里出现的符号和约定我没见过，先用白话解释一下。">这个符号没见过</button>
+          <button type="button" class="chip-mini ok-chip" id="btn-node-done-next">✓ 这段懂了，继续下一步</button>
+          <button type="button" class="chip-mini" id="btn-node-result">记下我的理解</button>
+        </div>
+        <div id="node-quick-editor" class="node-quick-editor">
+          <button type="button" class="link-btn node-quick-close" id="btn-node-quick-close" aria-label="收起问一句">收起</button>
+          <div id="node-img-preview" class="composer-img-preview" hidden></div>
+          <div class="composer-row">
+            <textarea id="node-ask-input" rows="2" aria-label="问一句" placeholder="说说你的疑问或现在的状态（可粘贴手写截图）…"></textarea>
+            <div class="composer-btns">
+              <label class="btn icon-btn" title="附上手算草稿或题目截图">
+                📷
+                <input type="file" id="node-ask-img" accept="image/*" hidden>
+              </label>
+              <button type="submit" class="btn primary" id="btn-node-send">发送</button>
+            </div>
+          </div>
+          <label id="node-extension-option" class="scope-option" hidden><input id="node-allow-extension" type="checkbox"> 这次追问可以讲选学内容</label>
+        </div>
+      </form>
+      </div><!-- /.node-dock -->
+      <div class="mobile-node-bar">
+        <button type="button" class="btn" id="btn-node-quick-ask" aria-controls="node-quick-editor" aria-expanded="false">问一句</button>
+        <button type="button" class="btn" id="btn-node-new-reply" hidden>有新回复 ↓</button>
+      </div>
+
+      <!-- 单点模式底部低频升级出口（带二次确认，防止误触） -->
+      <div id="point-upgrade-foot" class="point-upgrade-foot" hidden>
+        <div id="point-upgrade-prompt" class="point-upgrade-prompt">
+          <span class="muted">学着学着发现背后牵扯一整块前置知识？</span>
+          <button type="button" class="link-btn" id="btn-upgrade-chapter">将本次单点扩展为整章系统学习 →</button>
+        </div>
+        <div id="point-upgrade-confirm" class="point-upgrade-confirm" hidden>
+          <div class="upgrade-confirm-card">
+            <div class="upgrade-confirm-text">
+              <strong>确认将本次任务扩展为「整章精通」吗？</strong>
+              <span class="muted">将基于当前资料补充生成章节导读与多问主线目录（耗时约 15–30 秒）；你现有的问答与追问记录都会保留。</span>
+              <span class="muted">误点了也不用担心：扩展完成后，左侧目录底部有「切回单点速懂」，一键还原，讲解与追问一条不丢。</span>
+            </div>
+            <div class="upgrade-confirm-btns">
+              <button type="button" class="btn" id="btn-cancel-upgrade">先不扩展</button>
+              <button type="button" class="btn primary" id="btn-confirm-upgrade">确认扩展为整章</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 子画布 3：通过例题学习（三种意图交互 + 步骤级追问锚点） -->
+    <section id="stage-example" class="stage-pane" hidden>
+      <div class="example-top-bar">
+        <button type="button" class="back" id="btn-back-from-example">← 回到刚才的概念讲解</button>
+        <span class="tag" id="ex-intent-badge">例题学习</span>
+      </div>
+
+      <article class="block example-card">
+        <div id="ex-variant-banner" class="variant-note" hidden></div>
+        <div class="ex-title-row">
+          <h2 id="ex-title"></h2>
+          <button type="button" class="btn" id="btn-export-current-example" aria-haspopup="dialog">导出例题</button>
+        </div>
+        <div id="ex-stem" class="prose-content ex-stem-box"></div>
+
+        <div class="ex-steps-head">
+          <span>解题推进（选中任意一步文字或点「追问此步」均可深入问为什么，随时原位返回）</span>
+        </div>
+        <div id="ex-steps-list" class="ex-steps-list"></div>
+
+        <!-- self / guided 控制栏 -->
+        <div id="ex-controls" class="ex-controls"></div>
+
+        <!-- guided / self 逐步作答与教练对话流 -->
+        <div id="ex-dialogue-list" class="ex-dialogue-list"></div>
+
+        <form id="form-ex-step" class="composer-card compact-composer" hidden>
+          <div id="ex-img-preview" class="composer-img-preview" hidden></div>
+          <div class="composer-row">
+            <textarea id="ex-step-input" rows="2" placeholder="写下你这一步的算式或想法（支持 Ctrl+V 拍草稿图）…"></textarea>
+            <div class="composer-btns">
+              <label class="btn icon-btn" title="上传手算草稿截图">
+                📷
+                <input type="file" id="ex-step-img" accept="image/*" hidden>
+              </label>
+              <button type="button" class="btn" id="btn-ex-tell-me">展开本步</button>
+              <button type="button" class="btn" id="btn-ex-ask" title="只回答你的疑问，不会重新出题，也不会推进步骤">💬 问一句</button>
+              <button type="submit" class="btn primary" id="btn-ex-send">提交本步</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- 做完后可选变体题建议 -->
+        <div id="ex-variant-offer" class="variant-offer-box" hidden>
+          <div class="variant-offer-text" id="ex-variant-offer-text"></div>
+          <button type="button" class="btn" id="btn-accept-variant">试一下这个变体题</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 子画布 4：章末查漏补充（仅章节模式） -->
+    <section id="stage-gaps" class="stage-pane" hidden>
+      <div class="block">
+        <div class="block-head">
+          <h2>章末核对</h2>
+          <div class="review-top-btns">
+            <button type="button" class="btn" id="btn-run-gaps">核对相关页</button>
+            <button type="button" class="btn primary" id="btn-run-gaps-all">核对整章</button>
+          </div>
+        </div>
+        <p class="block-note">只列会影响核心理解或基础题的缺口。你随时可以进入整章总结。</p>
+        <div id="gaps-list" class="gaps-list"></div>
+        <div class="stage-foot-nav">
+          <button type="button" class="btn primary" id="btn-gaps-to-review">下一步：生成整章讲解 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 子画布 5：章节回顾页 / 单点明白卡 -->
+    <section id="stage-review" class="stage-pane" hidden>
+      <div class="block review-control-card">
+        <div class="block-head">
+          <h2 id="review-page-heading">整章三层讲解</h2>
+          <div class="review-top-btns">
+            <button type="button" class="btn" id="btn-back-to-node" hidden>← 回到讲解与追问</button>
+            <button type="button" class="btn" id="btn-review-result">提交本章成果</button>
+            <button type="button" class="btn" id="btn-card-to-note">📝 存入笔记</button>
+            <button type="button" class="btn" id="btn-print-view">打印 / 存为 PDF</button>
+            <button type="button" class="btn" id="btn-export-md">导出 Markdown</button>
+          </div>
+        </div>
+        <p class="block-note" id="review-page-desc">把刚才沿着问题探索的过程重新串成可以顺读的讲解，你问过的关键卡点与例题就挂在对应段落旁，以后还能从这里继续追问。</p>
+        <form id="form-synthesize" class="syn-form">
+          <input type="text" id="syn-instruction" maxlength="1000" placeholder="可选整理要求，如：推导保留，我已经会的计算步骤压缩；最后给我一页考前回顾">
+          <button type="submit" class="btn primary" id="btn-run-synthesize">AI 精排</button>
+        </form>
+
+        <!-- 取材范围：默认全选；取消勾选的内容不会进卡片。收起时等于「全部」 -->
+        <details id="syn-scope-box" class="syn-scope" hidden>
+          <summary class="syn-scope-summary">
+            <span>取材范围</span>
+            <span class="syn-scope-hint" id="syn-scope-hint">默认全部</span>
+            <span class="syn-scope-caret"></span>
+          </summary>
+          <div class="syn-scope-body">
+            <div class="syn-scope-tools">
+              <button type="button" class="link-btn" id="btn-syn-scope-all">全选</button>
+              <button type="button" class="link-btn" id="btn-syn-scope-none">全不选</button>
+            </div>
+            <div class="syn-scope-groups">
+              <details class="syn-scope-group" open>
+                <summary>主线讲解 <span class="syn-count" id="syn-count-node"></span></summary>
+                <div id="syn-scope-nodes" class="syn-scope-list"></div>
+              </details>
+              <details class="syn-scope-group">
+                <summary>我的追问 <span class="syn-count" id="syn-count-thread"></span></summary>
+                <div id="syn-scope-threads" class="syn-scope-list"></div>
+              </details>
+              <details class="syn-scope-group">
+                <summary>做过的例题 <span class="syn-count" id="syn-count-example"></span></summary>
+                <div id="syn-scope-examples" class="syn-scope-list"></div>
+              </details>
+            </div>
+            <label class="syn-scope-mat">
+              <input type="checkbox" id="syn-scope-materials" checked>
+              允许引用原始资料（正文里会标注出处）
+            </label>
+          </div>
+        </details>
+      </div>
+
+      <div id="review-content-area" class="review-content-area"></div>
+    </section>
+  </main>
+
+  <!-- 右侧多功能情境栏：1) 原文旁的就地追问  2) 我的疑问总览（搜/跳原位）  3) 原资料对照核对 -->
+  <button type="button" id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" aria-label="关闭学习面板" tabindex="-1" hidden></button>
+  <div id="ws-drawer-splitter" class="ws-drawer-splitter" role="separator" aria-orientation="vertical"
+       aria-label="调整右侧学习面板宽度" aria-controls="ws-right-drawer" tabindex="0"
+       title="左右拖动调整宽度，双击恢复默认" hidden></div>
+  <aside id="ws-right-drawer" class="ws-drawer" aria-label="学习面板" hidden>
+    <div class="drawer-tabs">
+      <button type="button" class="drawer-tab is-active" data-drawer-tab="thread" id="tab-btn-thread">就地追问</button>
+      <button type="button" class="drawer-tab" data-drawer-tab="doubts" id="tab-btn-doubts">我的疑问</button>
+      <button type="button" class="drawer-tab" data-drawer-tab="notes" id="tab-btn-notes">笔记</button>
+      <button type="button" class="drawer-tab" data-drawer-tab="sources" id="tab-btn-sources">原资料核对</button>
+      <button type="button" class="drawer-close" id="btn-close-drawer" aria-label="收起侧栏">✕</button>
+    </div>
+
+    <!-- 面板 A：当前就地追问支线 -->
+    <div id="drawer-pane-thread" class="drawer-pane">
+      <div id="thread-empty-guide" class="drawer-empty">
+        点讲解或例题段落旁的<strong>「追问此步」</strong>，也可以选中一句话、符号或算式，再围绕它追问。
+      </div>
+
+      <div id="thread-active-box" class="thread-active-box" hidden>
+        <div class="quote-anchor-card">
+          <div class="quote-anchor-head">
+            <span class="entry-tag">针对原文片段</span>
+            <div style="display:flex;gap:10px;align-items:center">
+              <button type="button" class="link-btn" id="btn-thread-retypeset" title="纯前端一键修复公式与段落排版（不调用 AI）">✨ 重新排版</button>
+              <button type="button" class="link-btn" id="btn-jump-anchor">定位回原文 ↗</button>
+            </div>
+          </div>
+          <blockquote id="thread-quote-text"></blockquote>
+        </div>
+
+        <div class="thread-reply-jump">
+          <button type="button" class="btn thread-new-reply" id="btn-thread-new-reply" hidden>有新回复 ↓</button>
+        </div>
+        <div id="thread-messages" class="thread-messages"></div>
+
+        <form id="form-thread-ask" class="thread-composer">
+          <div id="thread-img-preview" class="composer-img-preview" hidden></div>
+          <textarea id="thread-ask-input" rows="2" placeholder="围绕这句原文继续追问「为什么」…（支持贴图）" required></textarea>
+          <label id="thread-extension-option" class="scope-option" hidden><input id="thread-allow-extension" type="checkbox"> 这次追问可以讲选学内容</label>
+          <div class="thread-composer-btns">
+            <label class="btn icon-btn" title="附图片">
+              📷
+              <input type="file" id="thread-ask-img" accept="image/*" hidden>
+            </label>
+            <button type="button" class="btn" id="btn-thread-example" hidden>举个例子</button>
+            <button type="submit" class="btn primary" id="btn-thread-send">追问</button>
+          </div>
+        </form>
+
+        <!-- 追问后的三个自然选择 -->
+        <div class="thread-return-bar" id="thread-return-bar" hidden>
+          <button type="button" class="btn primary full-btn" id="btn-thread-resolve">✓ 想通了，回到刚才那一步继续</button>
+          <div class="thread-sub-choices">
+            <button type="button" class="btn" id="btn-thread-park">⏳ 把这个疑问留到以后</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 面板 B：我的疑问库（可搜索，多入口跳回发生原位） -->
+    <div id="drawer-pane-doubts" class="drawer-pane" hidden>
+      <div class="doubt-search-bar">
+        <input type="search" id="doubt-search-input" placeholder="搜索问过的概念、符号或结论…">
+      </div>
+      <div id="doubt-all-list" class="doubt-all-list"></div>
+    </div>
+
+    <!-- 面板 C：笔记（学习途中随手记，可 AI 一键排版） -->
+    <div id="drawer-pane-notes" class="drawer-pane" hidden>
+      <div class="note-pane-head">
+        <div class="note-pane-title">
+          <span class="entry-tag" id="note-kind-label">便签</span>
+          <span class="note-source-chip" id="note-source-chip" hidden></span>
+        </div>
+        <div class="note-pane-links">
+          <button type="button" class="link-btn" id="btn-note-new" aria-haspopup="dialog">＋ 新建笔记</button>
+          <button type="button" class="link-btn" id="btn-note-open" aria-expanded="false" aria-controls="note-picker" aria-keyshortcuts="Alt+Shift+F" title="打开笔记（Alt+Shift+F）">打开笔记</button>
+          <a class="link-btn" id="note-open-manager" href="/learn/notes" target="_blank" rel="noopener">管理目录 ↗</a>
+        </div>
+      </div>
+
+      <div class="note-picker" id="note-picker" hidden>
+        <input type="search" class="note-path-select" id="note-picker-search" maxlength="100" aria-label="搜索已有笔记" placeholder="搜索标题、正文或标签">
+        <p class="note-picker-status" id="note-picker-status" role="status"></p>
+        <div class="note-picker-list" id="note-picker-list" aria-label="已有笔记"></div>
+      </div>
+
+      <label class="note-location"><span>存放位置</span>
+        <select id="note-path-shelf" class="note-path-select" aria-label="存放位置"></select>
+      </label>
+
+      <input type="text" id="note-title-input" class="note-title-input" maxlength="200" aria-label="笔记标题"
+             placeholder="标题（可留空，自动取首句）">
+
+      <div class="note-pane-tools">
+        <details class="ne-outline" id="note-outline">
+          <summary class="btn">正文大纲</summary>
+          <nav class="ne-outline-list" aria-label="正文大纲"></nav>
+        </details>
+        <button type="button" class="btn" id="btn-note-polish" title="把草稿整理成结构化笔记（只重排，不新增内容）">✨ AI 排版</button>
+        <button type="button" class="btn" id="btn-note-retypeset" title="在浏览器内修复和重新编译公式">重新排版</button>
+        <button type="button" class="btn" id="btn-note-undo" title="撤销（Ctrl/Cmd+Z），重做（Ctrl/Cmd+Shift+Z）" hidden>↶ 撤销</button>
+        <button type="button" class="btn" id="btn-drawer-note-recovery">恢复草稿</button>
+      </div>
+      <div class="ne-save-bar">
+        <span id="note-pane-hint" role="status"></span>
+        <button type="button" class="btn" id="btn-note-save-retry" hidden>重试保存</button>
+        <button type="button" class="btn" id="btn-note-conflict-copy" hidden>另存副本</button>
+        <button type="button" class="btn" id="btn-note-conflict-latest" hidden>保留草稿并打开最新版本</button>
+        <a class="link-btn" id="note-open-library" href="/learn/notes" target="_blank" rel="noopener" hidden>在笔记库中打开 ↗</a>
+      </div>
+      <p class="ne-operation-status" id="note-pane-operation" role="status"></p>
+      <div id="note-blocks" class="note-blocks ne-blocks" aria-label="随手记正文"></div>
+    </div>
+
+    <!-- 面板 C：原资料核对与按需看图 -->
+    <div id="drawer-pane-sources" class="drawer-pane" hidden>
+      <div class="source-top-actions">
+        <label class="btn file-btn">
+          + 补充资料 / 图片
+          <input type="file" id="drawer-add-file" multiple accept=".pdf,.md,.txt,image/*" hidden>
+        </label>
+        <button type="button" class="btn" id="btn-drawer-add-text">+ 贴文本</button>
+        <button type="button" class="btn" id="btn-task-results">学习成果</button>
+        <button type="button" class="btn" id="btn-edit-learning-records">引用学习记录</button>
+      </div>
+      <div id="sources-viewer-list" class="sources-viewer-list"></div>
+    </div>
+  </aside>
+</div>
+
+<dialog id="learn-result-dialog" class="learn-modal" aria-labelledby="learn-result-heading">
+  <div class="modal-box learn-record-box">
+    <div class="block-head">
+      <h3 id="learn-result-heading">学习成果</h3>
+      <button type="button" class="btn" data-record-close>关闭</button>
+    </div>
+    <p id="learn-result-status" role="status" hidden></p>
+    <div id="learn-result-content"></div>
+  </div>
+</dialog>
+
+<dialog id="learn-record-dialog" class="learn-modal" aria-labelledby="learn-record-heading">
+  <div class="modal-box learn-record-box">
+    <div class="block-head">
+      <h3 id="learn-record-heading">引用学习记录</h3>
+      <button type="button" class="btn" data-record-close>关闭</button>
+    </div>
+    <p class="muted">选入的记录只在与当前问题有关时供 AI 参考。可以留空。</p>
+    <div id="learn-record-selection" class="learn-record-list"></div>
+    <form id="learn-record-search" class="learn-record-actions">
+      <input type="search" aria-label="搜索学习记录" placeholder="搜索学习主题" maxlength="120">
+      <button type="submit" class="btn">搜索</button>
+    </form>
+    <p id="learn-record-status" role="status" hidden></p>
+    <div id="learn-record-candidates" class="learn-record-list"></div>
+    <div class="learn-record-actions">
+      <button type="button" class="btn" id="learn-record-more" hidden>加载更多</button>
+      <button type="button" class="btn primary" id="learn-record-save">确认选择</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- 划选文字弹出「就地追问」浮标 -->
+<div id="selection-popover" class="selection-popover" hidden>
+  <button type="button" class="pop-btn" id="btn-pop-ask">💬 追问选中内容</button>
+</div>
+
+<dialog id="modal-export-example" class="learn-modal" aria-labelledby="export-example-heading">
+  <form method="dialog" class="modal-box">
+    <div class="modal-head">
+      <h3 id="export-example-heading">导出例题</h3>
+      <button type="submit" class="drawer-close" aria-label="关闭导出选项">✕</button>
+    </div>
+    <p>下载为排版好的 HTML 文件，双击即可离线打开，也可以直接截图或打印。</p>
+    <div class="modal-foot example-export-actions">
+      <button type="button" class="btn primary" id="btn-export-example-stem" autofocus>导出原题</button>
+      <button type="button" class="btn" id="btn-export-example-solution">导出原题 + 解析</button>
+    </div>
+    <p id="export-example-note" role="status" hidden></p>
+  </form>
+</dialog>
+
+<!-- 粘贴文本资料轻量弹窗 -->
+<dialog id="modal-paste-text" class="learn-modal">
+  <form method="dialog" id="form-paste-material" class="modal-box">
+    <div class="modal-head">
+      <h3 id="paste-mat-heading">添加文本 / Markdown 学习资料</h3>
+      <button type="button" class="drawer-close" data-close-modal="modal-paste-text">✕</button>
+    </div>
+    <label class="field">
+      <span>资料名称 *</span>
+      <input type="text" id="paste-mat-title" placeholder="例如：第三章课堂笔记 / 本周作业题" maxlength="120" required>
+    </label>
+    <label class="field">
+      <span>用途说明（告诉 AI 怎么用这份资料）</span>
+      <input type="text" id="paste-mat-role" placeholder="例如：以老师这份推导为准 / 用来判断考试难度" maxlength="200">
+    </label>
+    <label class="field">
+      <span>正文内容 *</span>
+      <textarea id="paste-mat-content" rows="8" placeholder="粘贴课件文字、Markdown 笔记、题目或评分标准…" required></textarea>
+    </label>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal="modal-paste-text">取消</button>
+      <button type="submit" class="btn primary">加入资料栏</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="note-new-dialog" class="learn-modal" aria-labelledby="note-new-heading">
+  <form class="modal-box" id="note-new-form">
+    <div class="modal-head"><h3 id="note-new-heading">新建笔记</h3></div>
+    <label class="field">
+      <span>类型</span>
+      <select id="note-new-kind">
+        <option value="notebook">笔记本</option>
+        <option value="sticky">便签</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>存放位置</span>
+      <select id="note-new-shelf"></select>
+    </label>
+    <p class="status-msg" id="note-new-status" role="status" hidden></p>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="btn-note-new-cancel">取消</button>
+      <button type="submit" class="btn primary" id="btn-note-new-confirm">开始写笔记</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 明白卡存为可继续编辑的便签 -->
+<dialog id="note-save-dialog" class="learn-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>存入笔记</h3>
+      <button type="button" class="drawer-close" id="btn-note-save-x">✕</button>
+    </div>
+    <p class="modal-note" id="note-save-desc">保存为便签后，可以继续编辑和检索。</p>
+    <label class="field">
+      <span>存放位置</span>
+      <select id="note-save-shelf"></select>
+    </label>
+    <div class="modal-foot">
+      <span class="status-msg" id="note-save-msg"></span>
+      <button type="button" class="btn" id="btn-note-save-cancel">取消</button>
+      <button type="button" class="btn primary" id="btn-note-save-confirm">存入</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="learn-toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/hub/static/vendor/katex/katex.min.js"></script>
+<dialog id="learn-history-dialog" class="learn-modal learn-history-dialog" aria-labelledby="learn-history-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="learn-history-title" tabindex="-1">学习足迹</h3>
+      <button type="button" class="btn" id="btn-close-learn-history">关闭</button>
+    </div>
+    <form id="learn-history-scope" class="learn-history-scope">
+      <div class="learn-history-actions">
+        <label class="field"><span>开始日期</span><input type="date" id="learn-history-from" required></label>
+        <label class="field"><span>结束日期</span><input type="date" id="learn-history-to" required></label>
+        <button type="submit" class="btn primary" id="btn-apply-learn-scope">应用范围</button>
+      </div>
+      <fieldset class="learn-history-subjects">
+        <legend>分类（可多选，不选表示全部）</legend>
+        <div id="learn-history-subject-list" class="learn-history-actions"></div>
+      </fieldset>
+    </form>
+    <p id="learn-history-status" role="status" hidden></p>
+    <div id="learn-history-content"></div>
+  </div>
+</dialog>
+
+<div class="learn-source-return" id="learn-source-return" hidden>
+  <button type="button" class="btn primary" id="btn-return-to-learn-history" aria-label="返回刚才的卡片">← 返回原卡</button>
+</div>
+
+<!-- 学习记录的列表标题与标签（人工优先，AI 只在没动过时整理） -->
+<dialog id="modal-task-meta" class="learn-modal" aria-labelledby="task-meta-heading">
+  <form method="dialog" class="modal-box">
+    <div class="modal-head">
+      <h3 id="task-meta-heading">学习记录信息</h3>
+      <button type="submit" class="drawer-close" aria-label="关闭">✕</button>
+    </div>
+    <label class="field">
+      <span>列表标题</span>
+      <input type="text" id="task-meta-title" maxlength="40" placeholder="一行能认出学的是什么">
+    </label>
+    <p class="field-hint" id="task-meta-original"></p>
+    <div class="field-block">
+      <span class="field-block-label">标签</span>
+      <div id="task-meta-tags" class="tag-picker"></div>
+      <div class="tag-create-row">
+        <input type="text" id="task-meta-newtag" maxlength="24" placeholder="新建标签，如 概率论">
+        <button type="button" class="btn" id="btn-task-meta-addtag">新建并选中</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn primary" id="btn-save-task-meta">保存</button>
+      <button type="submit" class="btn">取消</button>
+    </div>
+    <p id="task-meta-status" class="field-hint" role="status" hidden></p>
+  </form>
+</dialog>
+
+<!-- 标签库：用户手动创建、改名、删除；AI 只能从这里挑 -->
+<dialog id="modal-tags" class="learn-modal" aria-labelledby="tags-heading">
+  <form method="dialog" class="modal-box">
+    <div class="modal-head">
+      <h3 id="tags-heading">标签管理</h3>
+      <button type="submit" class="drawer-close" aria-label="关闭">✕</button>
+    </div>
+    <p class="field-hint">标签由你自己建。AI 只会在这些标签里挑，不会新建，也不会改掉你手动选过的分类。</p>
+    <div class="tag-create-row">
+      <input type="text" id="tag-new-name" maxlength="24" placeholder="新标签名，如 概率论">
+      <button type="button" class="btn primary" id="btn-create-tag">创建</button>
+    </div>
+    <ul id="tag-manage-list" class="tag-manage-list"></ul>
+    <p id="tag-manage-status" class="field-hint" role="status" hidden></p>
+  </form>
+</dialog>
+
+<script src="/hub/static/learn-core.js"></script>
+<script src="/hub/static/learn-records.js"></script>
+<script src="/hub/static/notes-module/assets/learn-editor.js"></script>
+<script src="/hub/static/notes-module/assets/learn-note-safety.js"></script>
+<script src="/hub/static/learn-history.js"></script>
+<script src="/hub/static/learn-ui.js"></script>
+<script src="/hub/static/learn-drawer-resize.js"></script>
+</body>
+</html>

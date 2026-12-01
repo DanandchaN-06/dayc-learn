@@ -1,0 +1,3 @@
+* text=auto eol=lf
+web/static/notes-module/assets/** -text
+web/static/vendor/** -text

@@ -1,0 +1,224 @@
+[
+  {
+    "id": "demo-logic",
+    "title": "逻辑思维热身",
+    "subject": "逻辑推理",
+    "theme": "violet",
+    "description": "从条件推理到集合关系，用几道短题练习严谨思考。",
+    "demo": true,
+    "archived": false,
+    "questions": [
+      {
+        "id": "q1",
+        "kind": "single",
+        "prompt": "如果下雨，地面就会湿。现在地面没有湿，可以推出什么？",
+        "options": [
+          "下雨了",
+          "没有下雨",
+          "地面刚被晒干",
+          "无法判断"
+        ],
+        "answer": [
+          1
+        ],
+        "explanation": "“下雨 → 地面湿”的逆否命题是“地面不湿 → 没有下雨”，它与原命题等价。",
+        "blanks": 0,
+        "level": "基础"
+      },
+      {
+        "id": "q2",
+        "kind": "multiple",
+        "prompt": "已知所有松树都是植物，以下哪些说法一定成立？",
+        "options": [
+          "松树属于植物",
+          "所有植物都是松树",
+          "不是植物的事物一定不是松树",
+          "任何树都是松树"
+        ],
+        "answer": [
+          0,
+          2
+        ],
+        "explanation": "松树构成植物的子集。原命题与其逆否命题都成立，反向包含关系无法推出。",
+        "blanks": 0,
+        "level": "进阶"
+      },
+      {
+        "id": "q3",
+        "kind": "boolean",
+        "prompt": "“所有同学都做完了”这句话的否定是“没有同学做完”。",
+        "options": [
+          "正确",
+          "错误"
+        ],
+        "answer": [
+          1
+        ],
+        "explanation": "全称命题的否定是存在命题。只要至少有一位同学没有做完，原命题就不成立。",
+        "blanks": 0,
+        "level": "基础"
+      },
+      {
+        "id": "q4",
+        "kind": "fill",
+        "prompt": "一个集合有 5 个元素，它共有 {{1}} 个子集（包含空集）。",
+        "options": [],
+        "answer": [
+          [
+            "32",
+            "三十二"
+          ]
+        ],
+        "explanation": "每个元素都有选中和不选中两种可能，5 个元素产生 2⁵ = 32 种组合。",
+        "blanks": 1,
+        "level": "基础"
+      },
+      {
+        "id": "q5",
+        "kind": "short",
+        "prompt": "请用一个反例说明：一个数能被 2 整除，就一定能被 4 整除。",
+        "options": [],
+        "answer": "例如 6。6 ÷ 2 = 3，余数为 0；6 ÷ 4 的余数为 2。",
+        "explanation": "找一个余数为 2 的偶数即可。一个反例足以否定这个全称命题。",
+        "blanks": 0,
+        "level": "基础"
+      }
+    ]
+  },
+  {
+    "id": "demo-math",
+    "title": "数学基础练习",
+    "subject": "数学",
+    "theme": "mint",
+    "description": "复习分数、代数和概率中的常见基础概念。",
+    "demo": true,
+    "archived": false,
+    "questions": [
+      {
+        "id": "q1",
+        "kind": "single",
+        "prompt": "将 0.375 写成最简分数。",
+        "options": [
+          "3/5",
+          "1/4",
+          "3/8",
+          "5/8"
+        ],
+        "answer": [
+          2
+        ],
+        "explanation": "0.375 等于 375/1000，分子与分母同时除以 125，得到 3/8。",
+        "blanks": 0,
+        "level": "基础"
+      },
+      {
+        "id": "q2",
+        "kind": "fill",
+        "prompt": "若 3x − 7 = 11，则 x = {{1}}。",
+        "options": [],
+        "answer": [
+          [
+            "6",
+            "六"
+          ]
+        ],
+        "explanation": "两边加 7 得 3x = 18，再同除以 3。",
+        "blanks": 1,
+        "level": "基础"
+      },
+      {
+        "id": "q3",
+        "kind": "single",
+        "prompt": "抛两次独立的公平硬币，恰好一次正面的概率是多少？",
+        "options": [
+          "1/4",
+          "1/2",
+          "3/4",
+          "1"
+        ],
+        "answer": [
+          1
+        ],
+        "explanation": "正反、反正是 4 个等可能结局中的两个，概率为 2/4。",
+        "blanks": 0,
+        "level": "基础"
+      },
+      {
+        "id": "q4",
+        "kind": "fill",
+        "prompt": "长方形长 7、宽 4。周长为 {{1}}，面积为 {{2}}。",
+        "options": [],
+        "answer": [
+          [
+            "22"
+          ],
+          [
+            "28"
+          ]
+        ],
+        "explanation": "周长是 2 × (7 + 4) = 22，面积是 7 × 4 = 28。",
+        "blanks": 2,
+        "level": "基础"
+      }
+    ]
+  },
+  {
+    "id": "demo-english",
+    "title": "日常英语用法",
+    "subject": "英语",
+    "theme": "amber",
+    "description": "辨析易混词，练习时态、介词和日常表达。",
+    "demo": true,
+    "archived": false,
+    "questions": [
+      {
+        "id": "q1",
+        "kind": "single",
+        "prompt": "请选择正确的词：She has lived here ___ 2021.",
+        "options": [
+          "for",
+          "since",
+          "during",
+          "until"
+        ],
+        "answer": [
+          1
+        ],
+        "explanation": "Since 后接动作开始的时间点。For 后接一段时间。",
+        "blanks": 0,
+        "level": "基础"
+      },
+      {
+        "id": "q2",
+        "kind": "fill",
+        "prompt": "用 go 的正确形式填空：They {{1}} to the library yesterday。",
+        "options": [],
+        "answer": [
+          [
+            "went"
+          ]
+        ],
+        "explanation": "Yesterday 表示过去时间，这里用 go 的过去式 went。",
+        "blanks": 1,
+        "level": "基础"
+      },
+      {
+        "id": "q3",
+        "kind": "single",
+        "prompt": "哪一句用于礼貌地请求对方重复？",
+        "options": [
+          "What did you repeat?",
+          "Would you mind saying that again?",
+          "Please tell me nothing.",
+          "Do you usually say that?"
+        ],
+        "answer": [
+          1
+        ],
+        "explanation": "Would you mind + 动名词是常用的礼貌请求句式。",
+        "blanks": 0,
+        "level": "基础"
+      }
+    ]
+  }
+]

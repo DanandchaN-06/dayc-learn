@@ -1,0 +1,300 @@
+/* DAYC 全站统一主题层：暖白纸墨（默认）/ 深墨 / 松烟青 / 海盐蓝 / 午夜蓝 */
+
+:root {
+  --dayc-bar-fade: rgba(244, 241, 234, 0);
+}
+
+html[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #F4F1EA;
+  --card: #FFFFFF;
+  --ink: #1B1A17;
+  --ink-2: #3A362F;
+  --muted: #6F6A60;
+  --muted-2: #9A9386;
+  --line: #E4DFD3;
+  --line-strong: #CFC7B6;
+  --line-2: #F1EDE3;
+  --ok: #2D7D46;
+  --ok-wash: #EEF6F0;
+  --warn: #A8761A;
+  --warn-wash: #FBF3E2;
+  --bad: #C8102E;
+  --bad-wash: #FCEFF1;
+  --dayc-bar-fade: rgba(244, 241, 234, 0);
+}
+
+html[data-theme="forest"] {
+  color-scheme: light;
+  --bg: #ECF2EE;
+  --card: #FBFDFB;
+  --ink: #16261E;
+  --ink-2: #2C4236;
+  --muted: #556B5E;
+  --muted-2: #7D9486;
+  --line: #D5E1D9;
+  --line-strong: #B9CCC0;
+  --line-2: #E4ECE7;
+  --ok: #236B43;
+  --ok-wash: #E3F2E8;
+  --warn: #9E6E16;
+  --warn-wash: #F9F0DA;
+  --bad: #BF1F38;
+  --bad-wash: #FBE9EC;
+  --dayc-bar-fade: rgba(236, 242, 238, 0);
+}
+
+html[data-theme="ocean"] {
+  color-scheme: light;
+  --bg: #EDF2F7;
+  --card: #FFFFFF;
+  --ink: #152232;
+  --ink-2: #2B3E54;
+  --muted: #56687E;
+  --muted-2: #8294A8;
+  --line: #D6E0EB;
+  --line-strong: #BCC9D8;
+  --line-2: #E5ECF3;
+  --ok: #1E7550;
+  --ok-wash: #E5F4EC;
+  --warn: #A66E14;
+  --warn-wash: #FAF1DF;
+  --bad: #C41E3A;
+  --bad-wash: #FBECEF;
+  --dayc-bar-fade: rgba(237, 242, 247, 0);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #151412;
+  --card: #1F1E1B;
+  --ink: #ECE8DF;
+  --ink-2: #CFC8BA;
+  --muted: #A19A8C;
+  --muted-2: #756F64;
+  --line: #302E29;
+  --line-strong: #46423B;
+  --line-2: #272521;
+  --ok: #4CAE6A;
+  --ok-wash: #1A2D20;
+  --warn: #D9A13B;
+  --warn-wash: #2E2516;
+  --bad: #E35D6A;
+  --bad-wash: #331B1E;
+  --dayc-bar-fade: rgba(21, 20, 18, 0);
+}
+
+html[data-theme="midnight"] {
+  color-scheme: dark;
+  --bg: #0F1521;
+  --card: #182132;
+  --ink: #E6EDF7;
+  --ink-2: #C2CEE0;
+  --muted: #8FA0B8;
+  --muted-2: #63748C;
+  --line: #28354C;
+  --line-strong: #394B6A;
+  --line-2: #1E293D;
+  --ok: #44B78B;
+  --ok-wash: #162E28;
+  --warn: #E2A93B;
+  --warn-wash: #2E2514;
+  --bad: #F06A78;
+  --bad-wash: #331B24;
+  --dayc-bar-fade: rgba(15, 21, 33, 0);
+}
+
+/* 深色模式通用元素兜底 */
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select,
+html[data-theme="midnight"] input,
+html[data-theme="midnight"] textarea,
+html[data-theme="midnight"] select {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="dark"] kbd,
+html[data-theme="midnight"] kbd {
+  background: var(--card);
+  color: var(--muted);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="dark"] .btn.primary,
+html[data-theme="midnight"] .btn.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+html[data-theme="dark"] .btn.primary:hover,
+html[data-theme="midnight"] .btn.primary:hover {
+  opacity: .9;
+}
+
+html[data-theme="dark"] .tool,
+html[data-theme="midnight"] .tool {
+  background: var(--card);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .tool .icon,
+html[data-theme="midnight"] .tool .icon {
+  background: rgba(255, 255, 255, .07);
+}
+
+html[data-theme="dark"] .chip,
+html[data-theme="midnight"] .chip {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--ink-2);
+}
+
+html[data-theme="dark"] .chip.is-on,
+html[data-theme="midnight"] .chip.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+html[data-theme="dark"] .bar,
+html[data-theme="midnight"] .bar {
+  background: linear-gradient(var(--bg) 76%, var(--dayc-bar-fade));
+}
+
+/* ---------- 悬浮主题切换器 ---------- */
+.dayc-theme-wrap {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 9990;
+  font-family: var(--sans, system-ui, sans-serif);
+}
+
+.dayc-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong, #CFC7B6);
+  background: var(--card, #FFFFFF);
+  color: var(--ink-2, #3A362F);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .10);
+  transition: transform .15s ease, border-color .15s ease;
+}
+
+.dayc-theme-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--ink, #1B1A17);
+}
+
+.dayc-theme-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong, #CFC7B6);
+  background: var(--bg, #F4F1EA);
+}
+
+.dayc-theme-pop {
+  position: absolute;
+  right: 0;
+  bottom: 44px;
+  width: 210px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line, #E4DFD3);
+  background: var(--card, #FFFFFF);
+  color: var(--ink, #1B1A17);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .16);
+}
+
+.dayc-theme-pop[hidden] {
+  display: none !important;
+}
+
+.dayc-theme-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted, #6F6A60);
+  padding: 2px 6px 6px;
+  letter-spacing: .04em;
+}
+
+.dayc-theme-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dayc-theme-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink, #1B1A17);
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.dayc-theme-opt:hover {
+  background: var(--line-2, #F1EDE3);
+}
+
+.dayc-theme-opt.is-active {
+  border-color: var(--ink, #1B1A17);
+  font-weight: 600;
+}
+
+.dayc-theme-opt-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dayc-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, .35);
+  flex: 0 0 auto;
+}
+
+.dayc-pwa-install {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line, #E4DFD3);
+}
+
+.dayc-pwa-btn {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong, #CFC7B6);
+  background: var(--bg, #F4F1EA);
+  color: var(--ink, #1B1A17);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.dayc-pwa-btn:hover {
+  border-color: var(--ink, #1B1A17);
+}
+
+@media print {
+  .dayc-theme-wrap { display: none !important; }
+}

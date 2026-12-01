@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fa">
+  <title>练习簿 · Work</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
+  <link rel="stylesheet" href="./assets/style.css">
+  <script src="./assets/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳至内容</a>
+  <aside class="rail">
+    <a class="brand" href="./"><img src="./assets/mark.svg" width="38" height="38" alt="">练习簿</a>
+    <nav class="navigation" aria-label="练习簿导航">
+      <a href="#home" data-nav="home">练习概览</a>
+      <a href="#groups" data-nav="groups">我的题组</a>
+      <a href="#history" data-nav="history">做题记录</a>
+      <a href="#agent" data-nav="agent">Agent 管理</a>
+      <a href="#settings" data-nav="settings">设置</a>
+    </nav>
+    <a class="work-link" href="/">返回 Work</a>
+  </aside>
+  <div class="shell">
+    <header class="topbar">
+      <span><a href="/">Work</a><span aria-hidden="true"> / </span>练习簿</span>
+      <span id="account"></span>
+    </header>
+    <main id="main" tabindex="-1" aria-busy="true">
+      <p class="surface loading" role="status">正在加载练习簿…</p>
+    </main>
+  </div>
+  <noscript>练习簿需要 JavaScript 才能加载题目和保存练习记录。</noscript>
+</body>
+</html>

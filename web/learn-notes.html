@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EA">
+<title>笔记库 · work.dayc.top</title>
+<link rel="icon" href="/hub/static/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/hub/static/ui.css">
+<link rel="stylesheet" href="/hub/static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="/hub/static/learn.css">
+<link rel="stylesheet" href="/hub/static/notes-module/assets/learn-blocks.css">
+<link rel="stylesheet" href="/hub/static/notes-module/assets/learn-notes.css">
+</head>
+<body class="learn-body notes-body">
+
+<header class="bar learn-bar">
+  <div class="bar-left">
+    <a class="back" href="/learn/">← 精通</a>
+  </div>
+  <div class="bar-center">
+    <span class="bar-title">笔 记 库</span>
+  </div>
+  <div class="bar-right">
+    <span class="notes-total muted" id="notes-total">共 0 条笔记</span>
+    <button type="button" class="btn" id="btn-toggle-tree" aria-controls="notes-tree-pane" aria-expanded="false">☰ 目录</button>
+    <button type="button" class="btn" id="btn-note-recovery">恢复</button>
+    <button type="button" class="btn" id="btn-new-note">＋ 新建便签</button>
+    <button type="button" class="btn primary" id="btn-new-notebook">＋ 新建笔记本</button>
+  </div>
+</header>
+
+<!-- 窄屏抽屉的遮罩：点空白处就能收起目录。
+     没有它的话，手机上唯一的关闭方式是再点一次顶栏的 ☰，而抽屉正好盖住了那一排按钮的一半。 -->
+<div class="notes-backdrop" id="notes-backdrop" aria-hidden="true"></div>
+
+<main class="notes-shell">
+  <!-- 左：笔记库 → 子笔记库 -->
+  <aside class="notes-tree-pane" id="notes-tree-pane">
+    <div class="tree-head">
+      <span>目录</span>
+      <button type="button" class="link-btn" id="btn-new-library">＋ 笔记库</button>
+    </div>
+    <div id="notes-tree" class="notes-tree"></div>
+  </aside>
+
+  <!-- 中：笔记本与便签 -->
+  <section class="notes-list-pane" aria-label="笔记列表">
+    <div class="list-head">
+      <input type="search" id="notes-search" aria-label="搜索全部笔记" aria-keyshortcuts="Alt+Shift+F" title="搜索全部笔记（Alt+Shift+F）" placeholder="搜索标题、正文、标签…" maxlength="100">
+      <button type="button" class="btn" id="btn-select-mode" title="选几条合并成一篇">多选</button>
+    </div>
+    <div class="list-crumb" id="list-crumb" role="status"></div>
+    <div id="notes-list" class="notes-list"></div>
+    <button type="button" class="btn" id="notes-load-more" hidden>加载更多笔记</button>
+
+    <!-- 多选合并条：选中两条以上才出现。合并生成新便签，原笔记一条都不动。 -->
+    <div class="merge-bar" id="notes-merge-bar" hidden>
+      <div class="merge-bar-top">
+        <span id="merge-count">已选 0 条</span>
+        <label class="merge-ai">
+          <input type="checkbox" id="merge-polish">
+          AI 只排版不新增
+        </label>
+      </div>
+      <div class="merge-bar-btns">
+        <button type="button" class="btn" id="btn-merge-cancel">取消</button>
+        <button type="button" class="btn primary" id="btn-merge-run" disabled>合并成一篇</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右：编辑器 -->
+  <section class="notes-editor-pane" aria-label="笔记编辑器">
+    <div class="editor-empty" id="editor-empty">
+      <p>选择一本笔记本或一条便签开始编辑。</p>
+    </div>
+
+    <div class="editor-body" id="editor-body" hidden>
+      <input type="text" id="ed-title" class="ed-title" maxlength="200" aria-label="笔记标题" placeholder="标题">
+      <div class="ed-path-row">
+        <label class="note-location"><span>存放位置</span>
+          <select id="ed-shelf" class="ed-select" aria-label="存放位置"></select>
+        </label>
+        <input type="text" id="ed-tags" class="ed-tags" maxlength="200" aria-label="笔记标签" placeholder="标签（逗号分隔）">
+      </div>
+      <div class="ed-meta-row">
+        <span class="muted" id="ed-kind"></span>
+        <span class="ed-updated muted" id="ed-updated"></span>
+        <button type="button" class="link-btn" id="ed-back-list">返回笔记列表</button>
+        <button type="button" class="link-btn" id="ed-focus" aria-pressed="false">专注写作</button>
+      </div>
+
+      <div class="ed-tools">
+        <details class="ne-outline" id="ed-outline">
+          <summary class="btn">正文大纲</summary>
+          <nav class="ne-outline-list" aria-label="正文大纲"></nav>
+        </details>
+        <button type="button" class="btn" id="ed-polish" title="把草稿整理成结构化笔记（只重排，不新增内容）">✨ AI 排版</button>
+        <button type="button" class="btn" id="ed-retypeset" title="在浏览器内修复和重新编译公式">重新排版</button>
+        <button type="button" class="btn" id="ed-undo" title="撤销（Ctrl/Cmd+Z），重做（Ctrl/Cmd+Shift+Z）" hidden>↶ 撤销</button>
+        <button type="button" class="btn" id="ed-history">历史版本</button>
+        <button type="button" class="btn" id="ed-pin" aria-label="置顶笔记" aria-pressed="false">置顶</button>
+        <button type="button" class="btn danger-btn" id="ed-delete">删除</button>
+      </div>
+      <div class="ne-save-bar">
+        <span id="ed-hint" role="status"></span>
+        <button type="button" class="btn" id="ed-save-retry" hidden>重试保存</button>
+        <button type="button" class="btn" id="ed-conflict-copy" hidden>另存副本</button>
+        <button type="button" class="btn" id="ed-conflict-latest" hidden>保留草稿并打开最新版本</button>
+        <span class="ed-source muted" id="ed-source"></span>
+      </div>
+      <p class="ne-operation-status" id="ed-operation" role="status"></p>
+      <div id="ed-blocks" class="ne-blocks" aria-label="笔记正文"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 复用 learn.css 的 .learn-toast：通用的 .toast 只在 aa/drop/fit 等页面的样式表里有，
+     这里直接写 .toast 会退化成页面底部的一行裸文本。 -->
+<div id="toast" class="learn-toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/hub/static/vendor/katex/katex.min.js"></script>
+<script src="/hub/static/learn-core.js"></script>
+<dialog id="note-move-folder" class="learn-modal">
+  <form id="note-move-folder-form" aria-labelledby="note-move-folder-title">
+    <div class="modal-head"><h2 id="note-move-folder-title">移动目录</h2></div>
+    <div class="modal-body">
+      <label class="field">目标位置
+        <select id="note-move-folder-target" class="note-path-select" required></select>
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="note-move-folder-cancel">取消</button>
+      <button type="submit" class="btn primary" id="note-move-folder-apply">移动</button>
+    </div>
+  </form>
+</dialog>
+<script src="/hub/static/notes-module/assets/learn-editor.js"></script>
+<script src="/hub/static/notes-module/assets/learn-note-safety.js"></script>
+<script src="/hub/static/notes-module/assets/learn-notes.js"></script>
+</body>
+</html>

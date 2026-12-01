@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>设置 · 精通</title>
+<link rel="icon" href="/hub/static/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/hub/static/ui.css">
+<link rel="stylesheet" href="/hub/static/learn.css">
+<link rel="stylesheet" href="/hub/static/learn-settings.css">
+</head>
+<body class="learn-body learn-settings-body">
+<header class="bar learn-bar">
+  <div class="bar-left"><a class="back" href="/learn/" id="settings-back">← 返回精通</a></div>
+  <div class="bar-center"><span class="bar-title">精 通</span></div>
+</header>
+<main class="learn-settings-main">
+  <h1>设置</h1>
+  <nav class="settings-nav" aria-label="设置分类">
+    <a class="btn" href="#prompts" data-section="prompts">学习提示词</a>
+    <a class="btn" href="#ai-model" data-section="ai-model">AI 模型</a>
+  </nav>
+
+  <section id="prompts" class="settings-section" aria-labelledby="prompt-heading">
+    <form id="prompt-settings-form" class="settings-panel" novalidate>
+      <div class="settings-heading">
+        <div>
+          <h2 id="prompt-heading">学习提示词</h2>
+          <p class="muted">自定义精通怎么讲解、出题和追问。保存后用于这个账号接下来的学习。</p>
+        </div>
+        <button type="button" class="btn" id="reset-all-prompts" disabled>恢复全部默认</button>
+      </div>
+      <div id="prompt-rules"></div>
+      <div class="settings-actions">
+        <span id="prompt-save-status" class="status-msg" role="status"></span>
+        <button type="submit" class="btn primary" id="save-prompts" disabled>保存提示词</button>
+      </div>
+    </form>
+    <section class="settings-panel" aria-labelledby="optimizer-heading">
+      <h2 id="optimizer-heading">从我的学习记录生成草稿</h2>
+      <p class="muted">选定范围后，AI 会结合你自己的提问和前后讲解提出改写建议。你可以逐项采用。</p>
+      <form id="prompt-optimizer-form">
+        <label class="field settings-range">
+          <span>学习记录范围</span>
+          <select id="prompt-days">
+            <option value="7">最近 7 天</option>
+            <option value="14" selected>最近 14 天</option>
+            <option value="30">最近 30 天</option>
+            <option value="90">最近 90 天</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>你还希望它怎么讲（可选）</span>
+          <textarea id="optimizer-instruction" rows="3" maxlength="1200"></textarea>
+        </label>
+        <div class="settings-actions">
+          <span id="optimizer-status" class="status-msg" role="status"></span>
+          <button type="submit" class="btn primary" id="generate-prompts" disabled>生成草稿</button>
+        </div>
+      </form>
+      <div id="prompt-preview" hidden></div>
+    </section>
+  </section>
+
+  <section id="ai-model" class="settings-section" aria-label="AI 模型设置" hidden>
+  <form id="form-ai-settings" class="settings-panel">
+    <h2>AI 模型</h2>
+    <p id="model-status" class="muted"></p>
+    <p class="modal-note" id="ai-inherit-banner" hidden></p>
+    <label class="field">
+      <span>服务商</span>
+      <select id="ai-provider">
+        <option value="deepseek">DeepSeek（性价比高，可搭百炼视觉模型）</option>
+        <option value="dashscope">阿里云百炼（通义千问 Qwen / Qwen-VL）</option>
+        <option value="siliconflow">硅基流动（SiliconFlow）</option>
+        <option value="openai">OpenAI</option>
+        <option value="openrouter">OpenRouter</option>
+        <option value="custom">自定义 OpenAI 兼容地址</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>API Base URL</span>
+      <input type="url" id="ai-base-url" placeholder="https://api.deepseek.com/v1">
+    </label>
+    <label class="field">
+      <span>API Key <small id="ai-key-hint" class="muted"></small></span>
+      <input type="password" id="ai-api-key" autocomplete="off" placeholder="留空则保持已加密保存的密钥不变">
+    </label>
+    <div class="two-col-fields">
+      <label class="field">
+        <span>主讲解模型（日常推导/省成本） *</span>
+        <input type="text" id="ai-chat-model" placeholder="如 deepseek-chat / qwen-plus" required>
+      </label>
+      <label class="field">
+        <span>视觉模型（可选，看课件图/草稿图时调用）</span>
+        <input type="text" id="ai-vision-model" placeholder="留空则与主模型相同，如 qwen-vl-plus">
+      </label>
+    </div>
+
+    <div class="vision-box">
+      <label class="check-row">
+        <input type="checkbox" id="ai-vision-separate">
+        <span>视觉模型单独用另一套接口 / 密钥（主模型用 DeepSeek、看图另开一个通义或 OpenAI 兼容端点）</span>
+      </label>
+      <div id="ai-vision-fields" class="vision-fields" hidden>
+        <label class="field">
+          <span>视觉模型 API Base URL</span>
+          <input type="url" id="ai-vision-base-url" placeholder="留空沿用上面的主接口地址">
+        </label>
+        <label class="field">
+          <span>视觉模型 API Key <small id="ai-vision-key-hint" class="muted"></small></span>
+          <input type="password" id="ai-vision-api-key" autocomplete="off" placeholder="留空沿用主 Key">
+        </label>
+        <div class="vision-foot">
+          <button type="button" class="btn" id="btn-test-vision">测试视觉模型（会真发一张图）</button>
+          <span class="status-msg" id="ai-vision-test-msg" role="status"></span>
+        </div>
+      </div>
+    </div>
+    <p class="field-hint" id="ai-usage-line">密钥经服务端 Fernet 加密存储，同一平台账号在手机与电脑端可直接共用。</p>
+
+    <details class="tech cross-site-box">
+      <summary>其他网站调用凭证（Practice / 外部脚本 API 接入）</summary>
+      <div class="token-panel">
+        <p class="field-hint">同域页面可直接跳转 <code>/learn/launch?mode=point&amp;title=...&amp;back=...</code>；跨域名后端可用下方 Bearer 令牌调用 <code>POST /learn/api/handoff</code>。</p>
+        <div class="token-row">
+          <code id="agent-token-display">尚未生成跨站令牌</code>
+          <button type="button" class="btn" id="btn-gen-agent-token">生成/更换令牌</button>
+        </div>
+      </div>
+    </details>
+
+    <div class="modal-foot">
+      <span class="status-msg" id="ai-test-msg" role="status"></span>
+      <button type="button" class="btn" id="btn-test-ai">测试连通性</button>
+      <button type="submit" class="btn primary" id="btn-save-ai">保存模型设置</button>
+    </div>
+  </form>
+  </section>
+</main>
+<div id="toast" class="learn-toast" role="status" aria-live="polite" hidden></div>
+<script src="/hub/static/learn-core.js"></script>
+<script src="/hub/static/learn-settings.js"></script>
+</body>
+</html>

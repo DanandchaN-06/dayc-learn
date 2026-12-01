@@ -1,0 +1,683 @@
+/* 笔记管理器的三栏布局，各栏独立滚动。 */
+
+/* ==================== 外壳 ==================== */
+
+.notes-body {
+  /* 覆盖 .learn-body 的 76px 底部留白：那是给文档流页面的悬浮主题按钮留的，
+     这里编辑器自己管滚动，整页不该再被顶出一截空白。 */
+  padding-bottom: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.notes-body .learn-bar {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.notes-total {
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.notes-shell {
+  flex: 1 1 auto;
+  min-height: 0; /* 关键：没有它，子项的 overflow 不会生效，三栏会一起把页面撑长 */
+  width: 100%;
+  display: grid;
+  grid-template-columns: 266px 342px minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 10px;
+}
+
+/* 三栏共用的卡片底：同一层视觉，避免"树是卡片、列表是白底"的割裂感 */
+.notes-tree-pane,
+.notes-list-pane,
+.notes-editor-pane {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* ==================== 左：目录树 ==================== */
+
+.notes-tree-pane {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 8px 10px;
+  gap: 6px;
+}
+
+.tree-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 6px 7px;
+  border-bottom: 1px solid var(--line-2);
+  font-size: 11.5px;
+  letter-spacing: .1em;
+  color: var(--muted);
+}
+
+.notes-tree {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 0;
+  /* 滚动条贴着卡片边缘，不占内容宽度的一半 */
+  scrollbar-gutter: stable;
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease;
+}
+.tree-row:hover { background: var(--line-2); }
+.tree-row.is-active {
+  background: var(--learn-wash);
+  color: var(--learn-accent);
+}
+.tree-row.is-active .tree-count {
+  background: transparent;
+  color: var(--learn-accent);
+}
+
+/* 层级缩进用左边框画出来，比纯 padding 更容易看出"这几个笔记本属于上面那个子笔记库" */
+.tree-kids {
+  margin-left: 9px;
+  padding-left: 8px;
+  border-left: 1px dashed var(--line);
+}
+
+.tree-caret {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--muted-2);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+.tree-caret:hover { color: var(--ink); background: var(--bg); }
+.tree-caret.is-leaf {
+  cursor: default;
+  opacity: .45;
+}
+.tree-caret.is-leaf:hover { background: none; color: var(--muted-2); }
+
+.tree-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tree-count {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--muted-2);
+  background: var(--bg);
+  border-radius: 99px;
+  padding: 0 6px;
+}
+
+/* 增删改三个小按钮平时藏起来：目录树一旦每条都挂着三个图标，视线全被图标抢走。
+   悬停才出现，触屏设备则常显（没有 hover 就永远点不到）。 */
+.tree-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  opacity: 0;
+  transition: opacity .12s ease;
+}
+.tree-row:hover .tree-actions,
+.tree-row.is-active .tree-actions,
+.tree-row:focus-within .tree-actions { opacity: 1; }
+
+.tree-act {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--muted-2);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+.tree-act:hover { background: var(--card); color: var(--ink); }
+.tree-act[data-del-folder]:hover { color: var(--bad); background: var(--bad-wash); }
+
+.tree-all { margin-bottom: 2px; font-weight: 600; }
+
+.tree-hint {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 7px 6px 0;
+  border-top: 1px solid var(--line-2);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+/* 空目录：说清下一步，别让人以为加载失败 */
+.tree-empty {
+  margin: 0;
+  padding: 18px 10px;
+  font-size: 12px;
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+/* ==================== 中：便签列表 ==================== */
+
+.notes-list-pane {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 10px;
+  gap: 8px;
+}
+
+.list-head input {
+  width: 100%;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+}
+/* 搜索框和「多选」并排：输入框占满剩余宽度，按钮永不被挤到第二行 */
+.list-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.list-head input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+.list-head .btn {
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.list-head .btn.is-on {
+  background: var(--learn-wash);
+  border-color: var(--learn-border);
+  color: var(--learn-accent);
+}
+.list-head input:focus {
+  outline: none;
+  border-color: var(--learn-accent);
+  box-shadow: 0 0 0 3px var(--learn-wash);
+}
+.list-head input::placeholder { color: var(--muted-2); }
+
+.list-crumb {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.list-crumb strong { color: var(--ink); font-weight: 600; }
+
+.notes-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 2px;
+}
+
+.note-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease;
+}
+.note-item:hover { background: var(--line-2); }
+.note-item.is-active {
+  background: var(--learn-wash);
+  border-color: var(--learn-border);
+}
+
+/* 多选态：勾选框只在「多选」打开时出现，平时列表保持干净 */
+.note-item {
+  position: relative;
+}
+.note-check {
+  position: absolute;
+  top: 10px;
+  left: 5px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+.note-check-box {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 1;
+}
+.note-item.is-picked .note-check-box {
+  background: var(--learn-accent);
+  border-color: var(--learn-accent);
+  color: var(--card);
+}
+.notes-list.is-selecting .note-check {
+  display: flex;
+}
+.notes-list.is-selecting .note-item {
+  padding-left: 27px;
+}
+.note-item.is-picked {
+  background: var(--learn-wash);
+  border-color: var(--learn-border);
+}
+
+/* 多选合并条：贴在列表底部，不遮挡最后一条 */
+.merge-bar {
+  flex: 0 0 auto;
+  border: 1px solid var(--learn-border);
+  border-radius: 10px;
+  background: var(--learn-wash);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12px;
+}
+.merge-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink);
+}
+.merge-ai {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.merge-bar-btns {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.note-item-top {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.note-pin { flex: 0 0 auto; font-size: 10px; }
+.note-item-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-item-time {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.note-item-excerpt {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.note-item-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 10.5px;
+  color: var(--muted-2);
+  min-width: 0;
+}
+.note-item-path {
+  background: var(--bg);
+  border-radius: 5px;
+  padding: 0 5px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-item-tags { color: var(--learn-accent); }
+.note-item-src {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-empty {
+  padding: 28px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+/* ==================== 右：编辑器 ==================== */
+
+.notes-editor-pane {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 12px;
+  overflow: hidden; /* 由内部 .editor-body 滚，标题/工具栏跟着一起走 */
+}
+
+.editor-empty {
+  padding: 26px 6px;
+  font-size: 13px;
+  line-height: 2;
+  color: var(--muted);
+}
+.editor-empty p + p { margin-top: 6px; }
+
+.editor-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 2px;
+  /* 右下角有全局悬浮的主题切换按钮（fixed, bottom 16px），
+     留出 56px 免得它压住最后一行提示文字。 */
+  padding-bottom: 56px;
+}
+
+.ed-title {
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 2px 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line-2);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.4;
+}
+.ed-title:focus {
+  outline: none;
+  border-color: var(--learn-accent);
+}
+.ed-title::placeholder { color: var(--muted-2); font-weight: 400; }
+
+.ed-path-row {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.ed-select,
+.ed-tags {
+  height: 32px;
+  min-width: 0;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+}
+.ed-select:focus,
+.ed-tags:focus {
+  outline: none;
+  border-color: var(--learn-accent);
+  box-shadow: 0 0 0 3px var(--learn-wash);
+}
+.ed-tags::placeholder { color: var(--muted-2); }
+
+.ed-meta-row {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 18px;
+}
+.ed-updated {
+  font-size: 10.5px;
+}
+#ed-focus { margin-inline-start: auto; }
+#ed-back-list { display: none; margin-inline-start: auto; }
+@media (min-width: 901px) {
+  .notes-shell.is-focused { grid-template-columns: minmax(0, 1fr); }
+  .notes-shell.is-focused :is(.notes-tree-pane, .notes-list-pane) { display: none; }
+  .notes-shell.is-focused .editor-body { width: min(100%, 900px); margin-inline: auto; }
+}
+@media (max-width: 900px) {
+  #ed-focus { display: none; }
+  #ed-back-list { display: inline-block; }
+}
+
+
+.ed-tools {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+.ed-source {
+  margin-left: auto;
+  font-size: 11px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* learn.css 里没有 .danger-btn（那是 fit/schulte 各自的局部样式），这里补一份：
+   删除是唯一的不可恢复操作，必须靠颜色和保存按钮拉开距离。 */
+.danger-btn {
+  color: var(--bad);
+  border-color: var(--line);
+}
+.danger-btn:hover {
+  background: var(--bad-wash);
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.ed-hint {
+  flex: 0 0 auto;
+  min-height: 16px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* 窄屏抽屉的遮罩：默认不存在（宽屏目录常驻，没有抽屉这回事） */
+.notes-backdrop {
+  display: none;
+}
+
+/* ==================== 响应式 ==================== */
+
+/* 中等屏：目录和列表各让一点，把宽度留给正文 */
+@media (max-width: 1180px) {
+  .notes-shell { grid-template-columns: 232px 300px minmax(0, 1fr); }
+}
+
+/* 宽屏下目录是常驻的，☰ 按钮没有意义 */
+@media (min-width: 901px) {
+  #btn-toggle-tree { display: none; }
+}
+
+/* 窄屏：三栏挤不下，改成「列表 + 编辑器」上下堆叠，目录变抽屉。
+   移动端的真实动作是「找一条便签 → 看/改」，不是同时看树。 */
+@media (max-width: 900px) {
+  .notes-body {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+  .notes-shell {
+    display: block;
+    padding-bottom: 16px;
+  }
+  .notes-list-pane {
+    max-height: 46vh;
+    margin-bottom: 12px;
+  }
+  .notes-editor-pane {
+    min-height: 62vh;
+    overflow: visible;
+  }
+  .editor-body { overflow: visible; padding-bottom: 72px; scroll-margin-top: 12px; }
+
+  /* 目录抽屉：从左侧滑出，盖在内容上，不挤压正文宽度 */
+  .notes-tree-pane {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 282px;
+    max-width: 86vw;
+    z-index: 60;
+    border-radius: 0 14px 14px 0;
+    visibility: hidden;
+    transform: translateX(-104%);
+    transition: transform .18s ease-out, visibility 0s linear .18s;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, .22);
+  }
+  .notes-tree-pane.is-open {
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .notes-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(0, 0, 0, .3);
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease-out, visibility 0s linear .18s;
+  }
+  .notes-backdrop.is-open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  /* 触屏没有 hover，目录行的操作按钮必须常显，否则永远点不到 */
+  .tree-actions { opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .notes-body .learn-bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 10px;
+  }
+  .notes-body .bar-center { justify-content: flex-start; }
+  .notes-body .bar-right { grid-column: 1 / -1; flex-wrap: wrap; }
+  .notes-total { display: none; }
+  .ed-path-row { grid-template-columns: 1fr; }
+  .ed-tools .btn { flex: 1 1 auto; }
+  .ed-source { margin-left: 0; width: 100%; }
+}
+
+/* 用户明确要求减少动效时，抽屉不做滑动 */
+@media (prefers-reduced-motion: reduce) {
+  .notes-tree-pane,
+  .notes-backdrop,
+  .note-item,
+  .tree-row { transition: none; }
+}
